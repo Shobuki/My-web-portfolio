@@ -6,6 +6,7 @@ import "swiper/css"
 import "swiper/css/navigation"
 import "swiper/css/pagination"
 import Image from "next/image"
+import { useLanguage } from "@/lib/language"
 
 const testimonies = [
   {
@@ -23,11 +24,12 @@ const testimonies = [
 ]
 
 export default function Testimony() {
+  const { t } = useLanguage()
   return (
     <section className="py-5 px-6 bg-primary-black text-white" id="testimony">
       <div className="max-w-5xl mx-auto text-center">
-        <h2 className="text-4xl md:text-5xl font-light mb-12">
-          My <span className="text-text-primary">Clients</span> Say
+        <h2 className="text-4xl md:text-5xl font-serif font-medium mb-12">
+          {t('clientsSay')}
         </h2>
 
         <Swiper

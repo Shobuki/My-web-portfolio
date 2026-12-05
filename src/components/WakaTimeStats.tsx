@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowUpRight, BarChart3, Clock3 } from "lucide-react"
+import { useLanguage } from "@/lib/language"
 
 const WAKATIME_PROFILE = "https://wakatime.com/@47482a39-16cf-4012-890f-ed3391304634"
 const WAKATIME_CHARTS = [
@@ -9,6 +10,7 @@ const WAKATIME_CHARTS = [
 ]
 
 export default function WakaTimeStats() {
+  const { t } = useLanguage()
   return (
     <section id="wakatime" className="py-10 md:py-12" aria-labelledby="wakatime-title">
       <div className="mx-auto max-w-7xl">
@@ -16,7 +18,7 @@ export default function WakaTimeStats() {
           <div className="mb-5 flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
               <span className="grid h-11 w-11 place-items-center rounded-xl border border-primary-red/30 bg-primary-red/10 text-primary"><Clock3 className="h-5 w-5" /></span>
-              <div><p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-red">Coding profile</p><h2 id="wakatime-title" className="mt-1 font-semibold text-text-primary">WakaTime stats</h2><p className="text-sm text-text-secondary">Languages used and total coding time</p></div>
+              <div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary-red">{t('codingProfile')}</p><h2 id="wakatime-title" className="mt-1 font-serif font-medium text-text-primary">WakaTime</h2><p className="text-sm text-text-secondary">{t('languagesTime')}</p></div>
             </div>
             <BarChart3 className="h-5 w-5 text-primary-red" aria-hidden />
           </div>
@@ -32,7 +34,7 @@ export default function WakaTimeStats() {
             ))}
           </div>
 
-          <a href={WAKATIME_PROFILE} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98] motion-reduce:transition-none">View WakaTime <ArrowUpRight className="h-4 w-4" /></a>
+          <a href={WAKATIME_PROFILE} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1.5 rounded-full border border-outline-variant px-4 py-2 text-sm font-semibold text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98] motion-reduce:transition-none">{t('viewWaka')} <ArrowUpRight className="h-4 w-4" /></a>
         </article>
       </div>
     </section>

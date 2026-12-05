@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Send, X } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 
 type ChatMessage = {
   id: string;
@@ -43,6 +44,7 @@ function toChatMessage(message: PersistedMessage): ChatMessage | null {
 }
 
 export default function ChatWidget() {
+  const { language } = useLanguage()
   const [open, setOpen] = useState(false);
   const [visitorName, setVisitorName] = useState<string | null>(null);
   const [nameInput, setNameInput] = useState("");
@@ -63,6 +65,7 @@ export default function ChatWidget() {
     try {
       const savedName = window.localStorage.getItem(CHAT_NAME_STORAGE_KEY)?.trim() ?? "";
       if (savedName) {
+        setVisitorName(savedName);
         setNameInput(savedName);
       }
     } catch {
@@ -80,13 +83,14 @@ export default function ChatWidget() {
         const data = await response.json().catch(() => null);
         if (cancelled || !response.ok || !data || typeof data.displayName !== "string") return;
         const serverName = data.displayName.trim();
-        if (!serverName) return;
-        setVisitorName(serverName);
-        setNameInput(serverName);
-        try {
-          window.localStorage.setItem(CHAT_NAME_STORAGE_KEY, serverName);
-        } catch {
-          // The server-side identity remains authoritative.
+        if (serverName) {
+          setVisitorName(serverName);
+          setNameInput(serverName);
+          try {
+            window.localStorage.setItem(CHAT_NAME_STORAGE_KEY, serverName);
+          } catch {
+            // The server-side identity remains authoritative.
+          }
         }
       })
       .catch(() => {
@@ -309,7 +313,7 @@ export default function ChatWidget() {
         <div className="mb-3 flex h-[min(70vh,520px)] w-[min(calc(100vw-2rem),380px)] flex-col overflow-hidden rounded-2xl border border-outline-variant bg-[#211516] shadow-2xl shadow-black/50">
           <div className="flex items-center justify-between border-b border-outline-variant px-4 py-3">
             <div>
-              <p className="font-semibold text-text-primary">Chat with Alfredo&apos;s AI</p>
+              <p className="font-semibold text-text-primary">{language === 'id' ? 'Chat dengan AI Alfredo' : "Chat with Alfredo’s AI"}</p>
               <p className="flex items-center gap-1.5 text-xs text-text-secondary">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
@@ -317,20 +321,20 @@ export default function ChatWidget() {
                   }`}
                 />
                 {!identityReady
-                  ? "Checking your chat..."
+                  ? (language === 'id' ? 'Memeriksa chat…' : "Checking your chat...")
                   : !visitorName
-                    ? "Enter your name to start"
+                    ? (language === 'id' ? 'Masukkan nama untuk memulai' : "Enter your name to start")
                     : botOnline === false
-                      ? "Human direct"
+                      ? (language === 'id' ? 'Chat langsung dengan Alfredo' : "Human direct")
                       : botOnline === true
-                        ? "Bot online"
-                        : "Checking status..."}
+                        ? (language === 'id' ? 'Bot online' : "Bot online")
+                        : (language === 'id' ? 'Memeriksa status…' : "Checking status...")}
               </p>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              aria-label="Close chat"
+              aria-label={language === 'id' ? 'Tutup chat' : 'Close chat'}
               className="rounded-full p-2 text-text-secondary transition hover:bg-white/10 hover:text-white"
             >
               <X size={18} />
@@ -339,14 +343,14 @@ export default function ChatWidget() {
 
           {!identityReady ? (
             <div className="flex flex-1 items-center justify-center p-5 text-center text-sm text-text-secondary">
-              Checking your chat identity...
+              {language === 'id' ? 'Memeriksa identitas chat…' : 'Checking your chat identity...'}
             </div>
           ) : !visitorName ? (
             <div className="flex flex-1 flex-col justify-center p-5">
               <div className="rounded-2xl border border-outline-variant bg-black/15 p-4">
-                <p className="mb-2 font-semibold text-text-primary">Before we start</p>
+                <p className="mb-2 font-semibold text-text-primary">{language === 'id' ? 'Sebelum mulai' : 'Before we start'}</p>
                 <p className="mb-4 text-sm leading-relaxed text-text-secondary">
-                  Please enter your name so Alfredo can recognize this conversation.
+                  {language === 'id' ? 'Masukkan nama agar Alfredo dapat mengenali percakapan ini.' : 'Please enter your name so Alfredo can recognize this conversation.'}
                 </p>
                 <form onSubmit={saveVisitorName} className="space-y-3">
                   <input
@@ -355,11 +359,11 @@ export default function ChatWidget() {
                       setNameInput(event.target.value);
                       setNameError("");
                     }}
-                    placeholder="Your name"
+                    placeholder={language === 'id' ? 'Nama Anda' : 'Your name'}
                     maxLength={120}
                     autoFocus
                     required
-                    aria-label="Your name"
+                    aria-label={language === 'id' ? 'Nama Anda' : 'Your name'}
                     className="w-full rounded-xl border border-outline-variant bg-black/20 px-3 py-2.5 text-sm text-white outline-none placeholder:text-text-secondary focus:border-primary-red"
                   />
                   {nameError && <p className="text-xs text-red-300">{nameError}</p>}
@@ -368,7 +372,7 @@ export default function ChatWidget() {
                     disabled={savingName}
                     className="w-full rounded-xl bg-primary-red px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-400"
                   >
-                    {savingName ? "Saving..." : "Continue to chat"}
+                    {savingName ? (language === 'id' ? 'Menyimpan…' : 'Saving…') : (language === 'id' ? 'Lanjutkan ke chat' : 'Continue to chat')}
                   </button>
                 </form>
               </div>
@@ -378,7 +382,7 @@ export default function ChatWidget() {
               <div className="flex-1 space-y-3 overflow-y-auto p-4">
                 {botOnline === false && (
                   <div className="rounded-xl border border-primary-red/40 bg-primary-red/10 px-3 py-2 text-xs leading-relaxed text-text-secondary">
-                    Human direct is active. Your messages are saved, but the bot will stay silent until it is resumed from Forja.
+                    {language === 'id' ? 'Mode chat langsung aktif. Pesan Anda tersimpan, tetapi bot tidak akan membalas sampai diaktifkan kembali dari Forja.' : 'Human direct is active. Your messages are saved, but the bot will stay silent until it is resumed from Forja.'}
                   </div>
                 )}
                 {messages.map((message) => (
@@ -403,7 +407,7 @@ export default function ChatWidget() {
                   </div>
                 ))}
                 {sending && botOnline === true && (
-                  <p className="text-xs text-text-secondary">Thinking...</p>
+                  <p className="text-xs text-text-secondary">{language === 'id' ? 'Sedang berpikir…' : 'Thinking…'}</p>
                 )}
                 <div ref={endRef} />
               </div>
@@ -412,15 +416,15 @@ export default function ChatWidget() {
                 <input
                   value={input}
                   onChange={(event) => setInput(event.target.value)}
-                  placeholder={botOnline === false ? "Message the human owner..." : "Type a message..."}
+                  placeholder={botOnline === false ? (language === 'id' ? 'Kirim pesan ke Alfredo…' : 'Message the human owner…') : (language === 'id' ? 'Tulis pesan…' : 'Type a message…')}
                   maxLength={4000}
-                  aria-label="Chat message"
+                  aria-label={language === 'id' ? 'Pesan chat' : 'Chat message'}
                   className="min-w-0 flex-1 rounded-xl border border-outline-variant bg-black/20 px-3 py-2 text-sm text-white outline-none placeholder:text-text-secondary focus:border-primary-red"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim() || sending}
-                  aria-label="Send message"
+                  aria-label={language === 'id' ? 'Kirim pesan' : 'Send message'}
                   className="rounded-xl bg-primary-red p-2.5 text-white transition hover:bg-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Send size={17} />
@@ -439,7 +443,7 @@ export default function ChatWidget() {
             return !current;
           })
         }
-        aria-label={open ? "Close chat" : "Open chat"}
+        aria-label={open ? (language === 'id' ? 'Tutup chat' : 'Close chat') : (language === 'id' ? 'Buka chat' : 'Open chat')}
         className="ml-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-red text-white shadow-lg shadow-red-950/40 transition hover:scale-105 hover:bg-red-400"
       >
         {open ? <X size={23} /> : <MessageCircle size={23} />}

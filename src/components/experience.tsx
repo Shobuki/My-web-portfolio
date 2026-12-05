@@ -1,7 +1,11 @@
 // D:\kodingan\My-web-portfolio\src\components\experience.tsx
+'use client'
+
 import React from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { SiGo, SiMysql, SiDocker, SiAmazonwebservices, SiGit } from "react-icons/si";
+import { useLanguage } from "@/lib/language";
 
 // ---------- Types
 interface ExperienceItem {
@@ -18,8 +22,21 @@ interface ExperienceItem {
 // ---------- Data
 const experiences: ExperienceItem[] = [
   {
+    company: "Neural Technology",
+    role: "Backend Developer",
+    period: "Present",
+    logo: "/images/companies/neural-technologies.webp",
+    description:
+      "Working as a Backend Developer at Neural Technology, contributing to backend development.",
+    highlights: [
+      "Currently working as a professional developer at Neural Technology.",
+    ],
+    techStack: [],
+  },
+  {
     company: "PT. Asianet Media Teknologi",
     role: "Backend Developer",
+    logo: "/images/companies/unifiber-by-asianet.svg",
     period: "September 2025 – December 2025",
     description:
       "Developed and maintained backend services for enterprise work order management systems, focusing on API development, cloud infrastructure, and microservice architecture.",
@@ -54,7 +71,24 @@ const itemVariants = {
 };
 
 // ---------- Component
-const ExperienceCard: React.FC<{ item: ExperienceItem }> = ({ item }) => (
+const ExperienceCard: React.FC<{ item: ExperienceItem }> = ({ item }) => {
+  const { language } = useLanguage()
+  const currentRole = item.company === "Neural Technology"
+  const description = language === "id"
+    ? currentRole
+      ? "Bekerja sebagai Backend Developer di Neural Technology, berkontribusi dalam pengembangan backend."
+      : "Mengembangkan dan memelihara layanan backend untuk sistem manajemen work order perusahaan, berfokus pada API, infrastruktur cloud, dan arsitektur microservice."
+    : item.description
+  const highlights = language === "id" && !currentRole
+    ? [
+      "Mengelola alur Work Order, termasuk perubahan status, validasi teknisi, penjadwalan ulang, pemesanan kembali, dan pembatalan.",
+      "Mengembangkan dan memelihara API yang aman untuk platform mobile dan web menggunakan Golang dan MySQL.",
+      "Merancang infrastruktur AWS dengan ketersediaan tinggi, termasuk Load Balancer dan strategi Disaster Recovery.",
+      "Membangun integrasi microservice dan otomasi alur kerja untuk meningkatkan keandalan proses.",
+      "Melakukan deployment layanan dengan Docker dan berkolaborasi melalui alur kerja Git (branch, rebase, CI).",
+    ]
+    : language === "id" ? ["Bekerja sebagai Backend Developer di Neural Technology."] : item.highlights
+  return (
   <motion.article
     variants={itemVariants}
     className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] p-6 md:p-8
@@ -65,24 +99,37 @@ const ExperienceCard: React.FC<{ item: ExperienceItem }> = ({ item }) => (
 
     {/* Header */}
     <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
-      <div>
-        <h3 className="text-xl md:text-2xl font-bold text-neutral-100">{item.role}</h3>
-        <p className="text-lg text-text-secondary font-semibold mt-0.5">{item.company}</p>
+      <div className="flex min-w-0 items-center gap-4">
+        {item.logo && (
+          <div className="relative h-16 w-36 shrink-0 overflow-hidden rounded-xl border border-white/10 bg-white">
+            <Image
+              src={item.logo}
+              alt={`${item.company} logo`}
+              fill
+              sizes="144px"
+              className="object-contain p-2"
+            />
+          </div>
+        )}
+        <div className="min-w-0">
+          <h3 className="text-xl md:text-2xl font-bold text-neutral-100">{language === "id" ? "Backend Developer" : item.role}</h3>
+          <p className="text-lg text-text-secondary font-semibold mt-0.5">{item.company}</p>
+        </div>
       </div>
       <span className="shrink-0 inline-flex items-center gap-1.5 text-sm text-neutral-400 bg-white/5 border border-white/10 rounded-full px-3 py-1">
         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
           <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
         </svg>
-        {item.period}
+        {language === "id" && item.period === "Present" ? "Saat ini" : item.period}
       </span>
     </div>
 
     {/* Description */}
-    <p className="text-neutral-400 text-sm md:text-base leading-relaxed mb-5">{item.description}</p>
+    <p className="text-neutral-400 text-sm md:text-base leading-relaxed mb-5">{description}</p>
 
     {/* Highlights */}
     <ul className="space-y-2.5 mb-5">
-      {item.highlights.map((h, i) => (
+      {highlights.map((h, i) => (
         <li key={i} className="flex items-start gap-2.5 text-sm md:text-base text-neutral-300">
           <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-primary-red shrink-0" />
           {h}
@@ -104,9 +151,12 @@ const ExperienceCard: React.FC<{ item: ExperienceItem }> = ({ item }) => (
       ))}
     </div>
   </motion.article>
-);
+  )
+}
 
-const Experience: React.FC = () => (
+const Experience: React.FC = () => {
+  const { t } = useLanguage()
+  return (
   <motion.section
     id="experience"
     className="py-10 md:py-12 bg-surface-dim rounded-lg border border-outline-variant"
@@ -116,11 +166,11 @@ const Experience: React.FC = () => (
     transition={{ duration: 0.5, ease }}
   >
     <div className="max-w-4xl mx-auto px-4">
-      <h2 className="text-3xl md:text-4xl font-bold text-center text-neutral-100 mb-2">
-        Work Experience 💼
+      <h2 className="text-3xl md:text-4xl font-serif font-medium text-center text-neutral-100 mb-2">
+        {t('experienceTitle')}
       </h2>
       <p className="text-center text-neutral-500 text-sm md:text-base mb-8 md:mb-10">
-        Companies I&apos;ve worked with
+        {t('experienceSub')}
       </p>
 
       <motion.div
@@ -136,6 +186,7 @@ const Experience: React.FC = () => (
       </motion.div>
     </div>
   </motion.section>
-);
+  )
+}
 
 export default Experience;

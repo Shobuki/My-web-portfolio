@@ -5,10 +5,12 @@ import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 import Image from "next/image"
 import { ArrowRight } from "lucide-react" // Ikon baru untuk tombol
+import { useLanguage } from "@/lib/language"
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function About() {
+  const { t } = useLanguage()
   const sectionRef = useRef<HTMLDivElement>(null)
   const imageRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
@@ -87,7 +89,7 @@ export default function About() {
 
             {/* Other Interests (tetap sama) */}
             <div className="space-y-4 px-4">
-              <h3 className="text-xl font-semibold text-white">Other Interests</h3>
+              <h3 className="text-xl font-semibold text-white">{t('otherInterests')}</h3>
               <div className="flex flex-wrap gap-4">
                 {["Machine Learning", "Artificial Intelligence", "Sentiment Analysis", "Data Analyst", "Scrum"].map((topic) => (
                   <span
@@ -104,19 +106,16 @@ export default function About() {
           {/* KANAN: Konten Narasi + Tombol CTA */}
           <div ref={contentRef} className="space-y-8">
             <div>
-              <h2 className="text-4xl md:text-5xl font-light mb-6">
-                About <span className="text-white">Me</span>
+              <h2 className="text-4xl md:text-5xl font-serif font-medium mb-6">
+                {t('aboutTitle')}
               </h2>
 
-              {/* GANTI PARAGRAF LAMA DENGAN YANG INI */}
               <p className="text-text-secondary text-lg leading-relaxed mb-6">
-                I am a passionate web developer and a dedicated student at <span className="text-white font-semibold">Universitas Bunda Mulia</span>, currently specializing in <span className="text-white font-semibold">Full-Stack Web Development</span>. My journey into coding began with a simple curiosity that has now blossomed into a full-fledged drive to solve complex problems through technology.
+                {t('aboutOne')}
               </p>
               <p className="text-text-secondary text-lg leading-relaxed mb-6">
-                While I enjoy crafting seamless front-end experiences, my deeper interests lie in the robust logic of <span className="text-white font-semibold">Backend Development</span> and the boundless potential of <span className="text-white font-semibold">Artificial Intelligence</span>. I strive to build products that are not only efficient but also intuitive and enjoyable, always eager to learn and embrace new challenges.
+                {t('aboutTwo')}
               </p>
-              {/* BATAS PENGGANTIAN */}
-
             </div>
 
 

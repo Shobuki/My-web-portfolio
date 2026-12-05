@@ -1,11 +1,12 @@
 'use client';
-import { FaMusic, FaChevronUp, FaChevronDown } from "react-icons/fa";
+import { FaMusic, FaChevronUp, FaChevronDown, FaTimes } from "react-icons/fa";
 import React, { useRef, useState, useEffect } from 'react';
 import YouTube, { YouTubeProps } from 'react-youtube';
 import { FaPlay, FaPause, FaForward, FaBackward, FaRandom, FaRedo, FaVolumeUp, FaVolumeMute, FaVolumeDown } from 'react-icons/fa';
 import { motion } from "framer-motion";
 // Hapus import FaChevronLeft/FaChevronRight jika tak dipakai lagi (opsional)
 import { FaChevronRight } from "react-icons/fa";
+import { useLanguage } from "@/lib/language";
 
 type Song = {
     title: string;
@@ -28,6 +29,7 @@ function formatTime(sec: number) {
 }
 
 const MusicPlayer: React.FC = () => {
+    const { t } = useLanguage()
     const [currentIndex, setCurrentIndex] = useState(0);
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(0);
@@ -53,7 +55,7 @@ const MusicPlayer: React.FC = () => {
             style={{ minWidth: 120, margin: '0 auto' }}
         >
             <FaMusic className="text-base" />
-            <span>{showPlaylist ? "Tutup Playlist" : "Tampilkan Playlist"}</span>
+            <span>{showPlaylist ? t('hidePlaylist') : t('showPlaylist')}</span>
             <span
                 className="inline-block bg-white/60 text-[#690005] rounded-full px-2 py-0.5 ml-1 font-mono text-xs font-bold"
                 style={{ minWidth: 24, textAlign: "center" }}
@@ -196,8 +198,8 @@ const MusicPlayer: React.FC = () => {
         <button
             className="fixed bottom-4 left-4 z-[60] rounded-full p-3 shadow-lg shadow-primary-black/40 bg-gradient-to-br from-primary-red to-[#b91c1c] text-white hover:scale-105 transition"
             onClick={() => setShowPanel(prev => !prev)}
-            aria-label={showPanel ? "Tutup music player" : "Buka music player"}
-            title={showPanel ? "Tutup music player" : "Buka music player"}
+            aria-label={showPanel ? t('closePlayer') : t('openPlayer')}
+            title={showPanel ? t('closePlayer') : t('openPlayer')}
         >
             {showPanel ? <FaChevronRight size={18} /> : <FaMusic size={18} />}
         </button>
@@ -259,9 +261,18 @@ const MusicPlayer: React.FC = () => {
                         {/* waveform dijadikan overlay agar tidak menambah tinggi */}
                         <div className="absolute inset-x-0 top-0 h-5 bg-repeat-x bg-[url('/waveform.svg')] bg-contain opacity-60 pointer-events-none" />
 
-                        <h2 className="text-lg font-bold text-text-primary leading-tight mt-2">
-                            My Fav Song:
-                        </h2>
+                        <div className="mt-2 mb-3 flex items-center justify-between gap-3">
+                            <h2 className="text-lg font-bold leading-tight text-text-primary">{t('musicTitle')}</h2>
+                            <button
+                                type="button"
+                                onClick={() => setShowPanel(false)}
+                                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/75 transition hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-red"
+                                aria-label={t('closePlayer')}
+                                title={t('closePlayer')}
+                            >
+                                <FaTimes aria-hidden="true" />
+                            </button>
+                        </div>
                         {/* judul — tanpa margin-top bawaan, rapat ke atas */}
                         <h3 className="text-lg font-bold text-white leading-tight mt-2 mb-2">
                             {currentSong.title}
@@ -324,28 +335,31 @@ const MusicPlayer: React.FC = () => {
                         <div className="flex justify-center items-center gap-5 mt-1 mb-2">
                             <button
                                 onClick={() => setShuffle(!shuffle)}
-                                title="Shuffle"
+                                title={t('shuffle')}
+                                aria-label={t('shuffle')}
                                 className={`rounded-full p-2 transition ${shuffle ? 'bg-primary-red/70 scale-110 shadow' : 'hover:bg-white/20'}`}
                             >
                                 <FaRandom className={shuffle ? 'text-white' : 'text-text-secondary'} />
                             </button>
-                            <button onClick={handlePrevious} title="Previous" className="rounded-full p-2 hover:bg-white/20 transition">
+                            <button onClick={handlePrevious} title={t('previous')} aria-label={t('previous')} className="rounded-full p-2 hover:bg-white/20 transition">
                                 <FaBackward />
                             </button>
                             <button
                                 className="bg-white/90 text-rose-700 p-3 rounded-full border-2 border-white shadow-lg hover:scale-105 focus:outline-none"
                                 onClick={handlePlayPause}
-                                title="Play/Pause"
+                                title={isPlaying ? t('pause') : t('play')}
+                                aria-label={isPlaying ? t('pause') : t('play')}
                                 style={{ fontSize: 32 }}
                             >
                                 {isPlaying ? <FaPause /> : <FaPlay />}
                             </button>
-                            <button onClick={handleNext} title="Next" className="rounded-full p-2 hover:bg-white/20 transition">
+                            <button onClick={handleNext} title={t('next')} aria-label={t('next')} className="rounded-full p-2 hover:bg-white/20 transition">
                                 <FaForward />
                             </button>
                             <button
                                 onClick={() => setRepeat(!repeat)}
-                                title="Repeat"
+                                title={t('repeat')}
+                                aria-label={t('repeat')}
                                 className={`rounded-full p-2 transition ${repeat ? 'bg-[#e71d36]/80 scale-110 shadow' : 'hover:bg-white/20'}`}
                             >
                                 <FaRedo className={repeat ? 'text-white' : 'text-text-secondary'} />
@@ -371,12 +385,12 @@ const MusicPlayer: React.FC = () => {
                         >
                             {/* Sticky header inside playlist with close button */}
                             <div className="sticky top-0 z-10 flex items-center justify-between px-4 py-2 bg-[#1e1020]/95 md:bg-transparent border-b border-white/10 md:border-0">
-                                <h3 className="font-bold text-base text-white/80">Playlist</h3>
+                                <h3 className="font-bold text-base text-white/80">{t('playlist')}</h3>
                                 <button
                                     onClick={() => setShowPlaylist(false)}
                                     className="text-xs px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20"
                                 >
-                                    Close
+                                    {t('close')}
                                 </button>
                             </div>
 
@@ -393,7 +407,7 @@ const MusicPlayer: React.FC = () => {
         `}
                                         onClick={() => handleSelect(index)}
                                     >
-                                        <span className="text-rose-400">🎵</span> {song.title}
+                                        <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary-red" aria-hidden="true" /> {song.title}
                                         <span className="ml-auto text-xs text-primary italic">{song.artist}</span>
                                     </li>
                                 ))}

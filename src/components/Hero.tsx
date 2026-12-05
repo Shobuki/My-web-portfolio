@@ -1,11 +1,11 @@
 'use client'
 
 import dynamic from "next/dynamic"
-import { useEffect, useRef, useState } from "react"
-import { gsap } from "gsap"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
-import { Code } from "lucide-react"
+import { ArrowDown, ArrowUpRight, Code } from "lucide-react"
 import Image from "next/image"
+import { useLanguage } from "@/lib/language"
 
 const ParticleTypingBackground = dynamic(
   () => import("@/components/ParticleTypingBackground"),
@@ -13,33 +13,8 @@ const ParticleTypingBackground = dynamic(
 )
 
 export default function Hero() {
-  const heroRef = useRef<HTMLDivElement>(null)
-  const headlineRef = useRef<HTMLHeadingElement>(null)
-  const subtitleRef = useRef<HTMLParagraphElement>(null)
-  const ctaRef = useRef<HTMLDivElement>(null)
+  const { t } = useLanguage()
   const [showBackground, setShowBackground] = useState(false)
-
-  useEffect(() => {
-    const tl = gsap.timeline({ delay: 0.6 })
-    tl.fromTo(
-      headlineRef.current,
-      { opacity: 0, y: 50, filter: "blur(10px)" },
-      { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.0, ease: "power2.out" }
-    )
-    tl.fromTo(
-      subtitleRef.current,
-      { opacity: 0, y: 24 },
-      { opacity: 1, y: 0, duration: 0.7, ease: "power2.out" },
-      "-=0.5"
-    )
-    tl.fromTo(
-      ctaRef.current,
-      { opacity: 0, scale: 0.9 },
-      { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" },
-      "-=0.3"
-    )
-    return () => { tl.kill() }
-  }, [])
 
   useEffect(() => {
     if (typeof window === "undefined") return
@@ -50,7 +25,7 @@ export default function Hero() {
     const onMotionChange = () => setShowBackground(!motionQuery.matches)
     motionQuery.addEventListener("change", onMotionChange)
 
-    if ("requestIdleCallback" in window) {
+    if (typeof window.requestIdleCallback === "function") {
       const idleId = window.requestIdleCallback(() => setShowBackground(true), { timeout: 1200 })
       return () => {
         motionQuery.removeEventListener("change", onMotionChange)
@@ -68,20 +43,8 @@ export default function Hero() {
   return (
     <section
       id="hero"
-      ref={heroRef}
-      className="
-        relative
-        min-h-[100svh]            /* lebih akurat di mobile */
-        flex items-center
-        px-4 sm:px-6 md:px-10
-        pt-24                     /* ruang untuk header fixed */
-        pb-10
-        overflow-hidden
-      "
-      style={{
-        background:
-          "radial-gradient(1200px 600px at 10% 10%, rgba(255,84,81,0.14), transparent), radial-gradient(1200px 600px at 90% 20%, rgba(185,28,28,0.10), transparent)"
-      }}
+      className="relative flex min-h-[92svh] items-center overflow-hidden px-5 pb-16 pt-28 sm:px-8 lg:px-16"
+      style={{ background: "linear-gradient(115deg, #100d0e 0%, #181112 62%, #241113 100%)" }}
     >
       {/* Background 3D: dimatikan di layar kecil untuk performa */}
       <div className="absolute inset-0">
@@ -89,78 +52,57 @@ export default function Hero() {
       </div>
 
       {/* Overlay halus biar teks kontras */}
-      <div className="pointer-events-none absolute inset-0 bg-primary-black/35 sm:bg-primary-black/45 backdrop-blur-[1px]" aria-hidden />
+      <div className="pointer-events-none absolute inset-0 bg-primary-black/55" aria-hidden />
 
       {/* Content */}
-      <div className="relative z-10 text-center space-y-6 sm:space-y-8 max-w-4xl mx-auto">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
+        <div className="space-y-7 sm:space-y-9">
+        <p className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.12em] text-[#ff9389]">
+          <span className="h-px w-10 bg-primary-red" /> {t('role')}
+        </p>
         <h1
-          ref={headlineRef}
-          className="
-            text-4xl sm:text-6xl md:text-7xl
-            font-black font-playfair tracking-tight
-            leading-[1.1]
-            text-white
-            drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]
-            break-words
-          "
+          className="max-w-3xl break-words font-serif text-5xl font-bold leading-[1.04] tracking-[-0.025em] text-white sm:text-6xl md:text-7xl lg:text-[5.5rem]"
         >
-          Alfredo Da Gonza
+          Alfredo Da Gonza<span className="text-primary-red">.</span>
         </h1>
 
         <p
-          ref={subtitleRef}
           className="
-            mx-auto max-w-[42rem]
-            text-base sm:text-lg md:text-xl
-            text-text-secondary
-            drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]
-            px-1
+            max-w-[40rem] text-base leading-8 text-text-secondary sm:text-lg
           "
         >
-          Full-stack developer specializing in Node.js, React, and modern web tooling. Dive into selected projects and credentials to explore recent work and experience.
+          {t('hero')}
         </p>
 
         {/* CTA */}
         <div
-          ref={ctaRef}
-          className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mt-2"
+          className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
         >
           <Button
             className="
               w-full sm:w-auto
-              bg-gradient-to-r from-primary-red to-[#b91c1c]
-              hover:from-[#b91c1c] hover:to-primary-red
-              text-white px-6 sm:px-8 py-3 sm:py-4
-              rounded-full text-base sm:text-lg font-bold
-              shadow-lg hover:shadow-primary-red/25
-              transition-all duration-300 hover:scale-105
-              uppercase tracking-wider
+              rounded-xl bg-primary-red px-7 py-6 text-base font-semibold text-white shadow-[0_12px_30px_rgba(224,68,62,0.2)] transition duration-200 hover:bg-[#c63834] sm:w-auto
             "
             asChild
           >
-            <a href="#projects">View Portfolio</a>
+            <a href="#projects" className="inline-flex items-center gap-2">{t('work')} <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
           </Button>
 
           <Button
             className="
               w-full sm:w-auto
-              bg-surface-high/70 backdrop-blur-md border border-outline-variant
-              text-text-primary hover:bg-surface-card hover:border-primary
-              px-6 sm:px-8 py-3 sm:py-4 rounded-full
-              text-base sm:text-lg font-medium shadow-lg
-              transition-all duration-300 hover:scale-105
+              rounded-xl border border-outline-variant bg-white/[0.04] px-7 py-6 text-base font-medium text-white transition duration-200 hover:border-[#b64a49] hover:bg-white/[0.08] sm:w-auto
             "
             asChild
           >
             <a href="#contactus" className="inline-flex items-center justify-center">
-              <Code className="w-5 h-5 mr-2" />
-              Contact
+              <Code className="mr-2 h-5 w-5" aria-hidden="true" /> {t('contactMe')} <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </a>
           </Button>
         </div>
 
         {/* Social Media */}
-        <div className="mt-4 sm:mt-6 flex justify-center gap-4 sm:gap-6">
+        <div className="flex gap-4 pt-2">
           <a
             href="https://www.instagram.com/das_alfredo/"
             target="_blank"
@@ -208,6 +150,18 @@ export default function Hero() {
               className="h-10 w-10 rounded-full border-2 bg-white border-white p-1 hover:opacity-80 transition"
             />
           </a>
+        </div>
+        </div>
+
+        <div className="relative mx-auto hidden w-full max-w-[27rem] lg:block">
+          <div className="absolute -inset-4 rounded-[2rem] border border-[#a84443]/40" aria-hidden="true" />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[1.65rem] border border-white/10 bg-[#241d1e]">
+            <Image src="/images/profile-hero.webp" alt="Alfredo Da Gonza" fill priority sizes="(min-width: 1024px) 430px, 0px" className="object-cover object-[center_35%]" />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#100d0e]/95 via-[#100d0e]/35 to-transparent p-7 pt-24">
+              <p className="font-serif text-2xl font-semibold text-white">{t('portrait')}</p>
+              <p className="mt-2 text-sm text-[#e6cfcd]">{t('portraitTech')}</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

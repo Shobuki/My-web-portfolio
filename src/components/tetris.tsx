@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { useLanguage } from "@/lib/language"
 
 declare global {
   interface Window {
@@ -71,6 +72,7 @@ function rotate(m: Matrix, dir: 1 | -1): Matrix {
 }
 
 export default function Tetris() {
+  const { language, t } = useLanguage()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const nextRef = useRef<HTMLCanvasElement>(null)
   const [open, setOpen] = useState(false)
@@ -341,21 +343,21 @@ const [scale, setScale] = useState(1)
               className="rounded-full bg-white/10 px-3 py-1 text-sm text-white hover:bg-white/20"
               title={running ? 'Pause (P)' : 'Resume (P)'}
             >
-              {running ? 'Pause' : 'Resume'}
+              {running ? t('pause') : t('resume')}
             </button>
             <button
               onClick={() => resetGame(false)}
               className="rounded-full bg-white/10 px-3 py-1 text-sm text-white hover:bg-white/20"
               title="Restart (R)"
             >
-              Restart
+              {t('restart')}
             </button>
             <button
               onClick={() => { setRunning(false); setOpen(false) }}
               className="rounded-full bg-red-600 px-3 py-1 text-sm text-white hover:bg-red-700"
-              title="Tutup (Esc)"
+              title={language === 'id' ? 'Tutup (Esc)' : 'Close (Esc)'}
             >
-              Tutup
+              {t('close')}
             </button>
           </div>
         </div>
@@ -367,18 +369,18 @@ const [scale, setScale] = useState(1)
 
           <div className="space-y-3">
             <div className="rounded-xl border border-white/10 bg-black/40 p-3 text-white">
-              <div className="flex items-center justify-between"><span>Score</span><b>{score}</b></div>
-              <div className="flex items-center justify-between"><span>Lines</span><b>{lines}</b></div>
-              <div className="flex items-center justify-between"><span>Level</span><b>{level}</b></div>
+              <div className="flex items-center justify-between"><span>{t('score')}</span><b>{score}</b></div>
+              <div className="flex items-center justify-between"><span>{t('lines')}</span><b>{lines}</b></div>
+              <div className="flex items-center justify-between"><span>{t('level')}</span><b>{level}</b></div>
             </div>
 
             <div className="rounded-xl border border-white/10 bg-black/40 p-3 text-white">
-              <div className="mb-2 text-sm opacity-80">Next</div>
+              <div className="mb-2 text-sm opacity-80">{t('nextPiece')}</div>
               <canvas ref={nextRef} width={4 * 22} height={4 * 22} className="rounded" />
             </div>
 
             <div className="rounded-xl border border-white/10 bg-black/40 p-3 text-white">
-              <div className="mb-2 text-sm opacity-80">Controls</div>
+              <div className="mb-2 text-sm opacity-80">{t('controls')}</div>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   onClick={() => rotatePiece(1)}

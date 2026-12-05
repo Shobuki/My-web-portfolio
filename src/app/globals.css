@@ -1,16 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #1b1112;
-  --foreground: #f2dedf;
-  --primary-red: #ff5451;
-  --primary-black: #150c0d;
-  --surface-card: #2c2c2c;
-  --surface-high: #332728;
-  --outline: #ad8885;
-  --outline-variant: #5d3f3d;
-  --text-primary: #f2f2f2;
-  --text-secondary: #e0b4b6;
+  color-scheme: dark;
+  --background: #100d0e;
+  --foreground: #f7f1ef;
+  --primary-red: #e0443e;
+  --primary-black: #100d0e;
+  --surface-card: #1b1718;
+  --surface-high: #241d1e;
+  --outline: #9b7777;
+  --outline-variant: #443334;
+  --text-primary: #f7f1ef;
+  --text-secondary: #c5b4b3;
+  --page-gutter: clamp(1.25rem, 5vw, 5rem);
 }
 :root, html, body, #__next {
   max-width: 100%;
@@ -18,6 +20,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 /* Scrollbar modern */
@@ -28,9 +31,13 @@ html {
   background: var(--primary-black);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #ff5451, #b91c1c);
+  background: #a83235;
   border-radius: 8px;
 }
+
+::selection { background: #a83235; color: #fff; }
+:focus-visible { outline: 2px solid #ff7b72; outline-offset: 4px; }
+a { text-underline-offset: 0.22em; }
 
 @theme inline {
   --color-background: var(--background);
@@ -45,7 +52,8 @@ html {
   --color-outline-variant: var(--outline-variant);
   --color-text-primary: var(--text-primary);
   --color-text-secondary: var(--text-secondary);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-plex-sans);
+  --font-serif: var(--font-plex-serif);
   --font-mono: var(--font-geist-mono);
 }
 
@@ -57,10 +65,22 @@ html {
 }
 
 body {
-  /* HAPUS baris background & color di sini! */
-  /* background: var(--background); */
-  /* color: var(--foreground); */
-  font-family: var(--font-raleway), Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-plex-sans), Arial, Helvetica, sans-serif;
+  font-kerning: normal;
+}
+
+section[id] { scroll-margin-top: 6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* Utilities: line clamp for multi-line truncation */

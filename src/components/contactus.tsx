@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { SiWhatsapp } from 'react-icons/si'; // <-- 1. Impor ikon WhatsApp
+import { useLanguage } from "@/lib/language"
 
 type ContactPayload = Record<string, FormDataEntryValue>
 
 export default function ContactUs() {
+  const { t } = useLanguage()
   const [submitting, setSubmitting] = useState(false)
   const [showPopup, setShowPopup] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -49,9 +51,7 @@ export default function ContactUs() {
       {/* 2. Container utama dibuat lebih lebar untuk menampung grid */}
       <div className="max-w-5xl mx-auto">
         <div className="text-center">
-            <h2 className="text-4xl md:text-5xl font-light mb-12">
-                <span className="text-text-primary">Contact</span> Me
-            </h2>
+            <h2 className="text-4xl md:text-5xl font-serif font-medium mb-12">{t('contactTitle')}</h2>
         </div>
 
         {/* 3. Layout Grid dengan 2 kolom */}
@@ -59,7 +59,7 @@ export default function ContactUs() {
             
             {/* Kiri: Form Kontak */}
             <div>
-                <h3 className="text-2xl font-semibold mb-6 text-white text-center md:text-left">Send Me a Message</h3>
+                <h3 className="text-2xl font-semibold mb-6 text-white text-center md:text-left">{t('sendMessage')}</h3>
                 <form
                     onSubmit={handleSubmit}
                     action="https://formsubmit.co/dagonzaalfredo@gmail.com"
@@ -71,17 +71,17 @@ export default function ContactUs() {
                     <input type="hidden" name="_subject" value="Pesan Baru dari Portfolio Website" />
 
                     <div>
-                        <label className="block mb-2 text-sm font-medium text-text-secondary">Name</label>
+                        <label className="block mb-2 text-sm font-medium text-text-secondary">{t('name')}</label>
                         <input
                             type="text"
                             name="name"
                             required
                             className="form-input w-full rounded-lg border-2 border-outline-variant bg-surface-card p-3 text-text-primary focus:border-[var(--primary-red)] focus:ring-[var(--primary-red)]"
-                            placeholder="Your Name"
+                            placeholder={t('name')}
                         />
                     </div>
                     <div>
-                        <label className="block mb-2 text-sm font-medium text-text-secondary">Email</label>
+                        <label className="block mb-2 text-sm font-medium text-text-secondary">{t('email')}</label>
                         <input
                             type="email"
                             name="email"
@@ -91,13 +91,13 @@ export default function ContactUs() {
                         />
                     </div>
                     <div>
-                        <label className="block mb-2 text-sm font-medium text-text-secondary">Message</label>
+                        <label className="block mb-2 text-sm font-medium text-text-secondary">{t('message')}</label>
                         <textarea
                             name="message"
                             required
                             rows={5}
                             className="form-textarea w-full rounded-lg border-2 border-outline-variant bg-surface-card p-3 text-text-primary focus:border-[var(--primary-red)] focus:ring-[var(--primary-red)]"
-                            placeholder="Your message here..."
+                            placeholder={t('messagePlaceholder')}
                         ></textarea>
                     </div>
 
@@ -114,7 +114,7 @@ export default function ContactUs() {
                             disabled={submitting}
                             className="rounded-full border-2 border-primary-red bg-primary-red px-10 py-4 text-lg font-bold uppercase tracking-wider text-white shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-primary-black active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed motion-reduce:transition-none"
                         >
-                            {submitting ? 'Sending...' : 'Send Message'}
+                            {submitting ? t('sending') : t('send')}
                         </button>
                     </div>
                 </form>
@@ -122,11 +122,9 @@ export default function ContactUs() {
             
             {/* Kanan: Opsi WhatsApp */}
             <div>
-                <h3 className="text-2xl font-semibold mb-6 text-white text-center md:text-left">Or Chat Directly</h3>
+                <h3 className="text-2xl font-semibold mb-6 text-white text-center md:text-left">{t('directChat')}</h3>
                 <div className="flex flex-col items-center justify-center text-center p-8 rounded-lg border-2 border-outline-variant bg-surface-card h-full min-h-[300px]">
-                    <p className="text-text-secondary mb-6">
-                        Click the icon below to start a direct chat with me on WhatsApp.
-                    </p>
+                    <p className="text-text-secondary mb-6">{t('whatsappCopy')}</p>
                     <a 
                         href="https://wa.me/6289685352740" // <-- GANTI DENGAN NOMOR WHATSAPP ANDA
                         target="_blank"
@@ -136,9 +134,7 @@ export default function ContactUs() {
                     >
                         <SiWhatsapp size={90} />
                     </a>
-                    <p className="text-sm text-text-secondary mt-6">
-                        Usually replies within minutes.
-                    </p>
+                    <p className="text-sm text-text-secondary mt-6">{t('responseTime')}</p>
                 </div>
             </div>
         </div>
@@ -158,9 +154,9 @@ export default function ContactUs() {
           role="dialog"
           aria-modal="true"
         >
-          <h3 className="text-xl font-bold text-white mb-2">Terima kasih!</h3>
+          <h3 className="text-xl font-bold text-white mb-2">{t('thankYou')}</h3>
           <p className="text-white/80">
-            Terima kasih sudah mengirim pesan, akan saya balas secepatnya.
+            {t('thankYouCopy')}
           </p>
           <div className="mt-6">
             <button

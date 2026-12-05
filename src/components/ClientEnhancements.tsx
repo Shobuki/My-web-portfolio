@@ -13,14 +13,9 @@ export default function ClientEnhancements() {
 
   useEffect(() => {
     setShowCoreEnhancements(true)
-
-    if ("requestIdleCallback" in window) {
-      const idleId = window.requestIdleCallback(() => setShowMusicPlayer(true), { timeout: 1500 })
-      return () => window.cancelIdleCallback(idleId)
-    }
-
-    const timeoutId = window.setTimeout(() => setShowMusicPlayer(true), 800)
-    return () => window.clearTimeout(timeoutId)
+    const openMusic = () => setShowMusicPlayer(true)
+    window.addEventListener("portfolio:open-music", openMusic)
+    return () => window.removeEventListener("portfolio:open-music", openMusic)
   }, [])
 
   return (

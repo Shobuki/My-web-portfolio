@@ -2,6 +2,7 @@
 import React, { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Link2, Radio } from "lucide-react";
+import { useLanguage } from "@/lib/language";
 import {
   SiHtml5, SiCss3, SiJavascript, SiTypescript, SiReact, SiNextdotjs, SiTailwindcss,
   SiNodedotjs, SiExpress, SiPostgresql, SiPython, SiKotlin, SiGo, SiAngular, SiVuedotjs,
@@ -118,6 +119,7 @@ const itemVariants = {
 const toId = (cat: string) => `tab-${cat.toLowerCase().replace(/\s+/g, "-")}`;
 
 const Skills: React.FC = () => {
+  const { language, t } = useLanguage()
   const categories = useMemo<Category[]>(
     () => [
       "Programming Languages",
@@ -132,6 +134,19 @@ const Skills: React.FC = () => {
 
   const tabs: TabKey[] = useMemo(() => ["All", ...categories], [categories]);
   const [active, setActive] = useState<TabKey>("All");
+  const categoryLabel = (category: TabKey) => {
+    if (category === "All") return t('all')
+    if (language === 'en') return category
+    const translated: Record<Category, string> = {
+      "Programming Languages": "Bahasa pemrograman",
+      "Frameworks & Libraries": "Framework & library",
+      "Web Fundamentals": "Dasar web",
+      "API & Architecture": "API & arsitektur",
+      "Tools & Platforms": "Tools & platform",
+      "Testing & Documentation Tools": "Testing & dokumentasi",
+    }
+    return translated[category]
+  }
 
   const panelId = `panel-${toId(String(active))}`;
 
@@ -145,13 +160,13 @@ const Skills: React.FC = () => {
       transition={{ duration: 0.5, ease }}
     >
       <div className="max-w-6xl mx-auto px-4">
-        <h2 className="text-3xl md:text-4xl font-bold text-center text-neutral-100 mb-6 md:mb-8">
-          My Skills 🚀
+        <h2 className="text-3xl md:text-4xl font-serif font-medium text-center text-neutral-100 mb-6 md:mb-8">
+          {t('skills')}
         </h2>
 
 
         {/* Segmented tabs (wrap on mobile) with animated active pill */}
-        <div role="tablist" aria-label="Skill Categories" className="flex justify-center">
+        <div role="tablist" aria-label={language === 'id' ? 'Kategori keahlian' : 'Skill categories'} className="flex justify-center">
           <div className="relative flex flex-wrap md:flex-nowrap gap-2 p-1 bg-surface-high/70 border border-outline-variant rounded-full">
             {tabs.map((cat) => {
               const selected = active === cat;
@@ -176,7 +191,7 @@ const Skills: React.FC = () => {
                       transition={{ type: "spring", stiffness: 200, damping: 30 }}
                     />
                   )}
-                  <span className="relative z-10">{cat}</span>
+                  <span className="relative z-10">{categoryLabel(cat)}</span>
                 </button>
               );
             })}
@@ -200,7 +215,7 @@ const Skills: React.FC = () => {
                 <div className="space-y-8 md:space-y-10">
                   {categories.map((cat) => (
                     <section key={cat}>
-                      <SectionHeader title={cat} />
+                      <SectionHeader title={categoryLabel(cat)} />
                       <motion.div
                         variants={gridVariants}
                         initial="hidden"
@@ -217,7 +232,7 @@ const Skills: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  <SectionHeader title={active} />
+                  <SectionHeader title={categoryLabel(active)} />
                   <motion.div
                     variants={gridVariants}
                     initial="hidden"

@@ -3,10 +3,12 @@
 import { useEffect, useRef } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { useLanguage } from "@/lib/language"
 
 gsap.registerPlugin(ScrollTrigger)
 
 export default function Footer() {
+  const { t } = useLanguage()
   const footerRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -61,15 +63,14 @@ export default function Footer() {
               <span className="text-primary">A</span>
             </h3>
             <p className="text-text-secondary text-sm leading-relaxed">
-              Full-stack engineer delivering robust APIs and intuitive interfaces with Node.js, TypeScript, React, and
-              modern tooling. Focused on performance, accessibility, and clean code—taking products from concept to
-              production with care.
+              Backend developer focused on API security, service integrations, and reliable systems using Golang,
+              Node.js, and AWS.
             </p>
           </div>
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <h4 className="text-lg font-medium text-white">Quick Links</h4>
+            <h4 className="text-lg font-medium text-white">{t('quickLinks')}</h4>
             <div className="flex flex-col space-y-2">
               {["Home", "About", "Projects", "ContactUs"].map((item) => (
                 <button
@@ -82,7 +83,7 @@ export default function Footer() {
                   }}
                   className="text-text-secondary hover:text-primary transition-colors duration-300 text-sm text-left"
                 >
-                  {item}
+                  {item === "About" ? t('about') : item === "Projects" ? t('projects') : item === "ContactUs" ? t('contact') : "Home"}
                 </button>
               ))}
             </div>
@@ -90,11 +91,11 @@ export default function Footer() {
 
           {/* Services */}
           <div className="space-y-4">
-            <h4 className="text-lg font-medium text-white">Services</h4>
+            <h4 className="text-lg font-medium text-white">{t('services')}</h4>
             <div className="flex flex-col space-y-2">
               {["Web Development", "UI/UX Design", "Frontend Development", "Artificial Intelligence"].map((service) => (
                 <span key={service} className="text-text-secondary text-sm">
-                  {service}
+                  {service === "Web Development" ? t('webDevelopment') : service === "UI/UX Design" ? t('uiux') : service === "Frontend Development" ? t('frontend') : t('aiService')}
                 </span>
               ))}
             </div>
@@ -106,7 +107,7 @@ export default function Footer() {
           <p className="text-text-secondary text-sm">
             Made  <span className="text-red-400"></span> by <span className="text-primary">Alfredo</span>
           </p>
-          <p className="text-text-secondary/80 text-sm">© 2025 Alfredo. All rights reserved.</p>
+          <p className="text-text-secondary/80 text-sm">© 2025 Alfredo. {t('allRights')}</p>
         </div>
       </div>
     </footer>
