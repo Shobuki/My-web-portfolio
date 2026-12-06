@@ -51,32 +51,55 @@ function createGlyphTexture(glyph: Glyph) {
 
 function AnimationDriver() {
   const invalidate = useThree((state) => state.invalidate)
+  const canvas = useThree((state) => state.gl.domElement)
 
   useEffect(() => {
-    let frameId = 0
+    let frameId: number | null = null
     let previous = 0
-    let active = !document.hidden
+    let isIntersecting = false
 
-    const onVisibilityChange = () => {
-      active = !document.hidden
+    const stop = () => {
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId)
+        frameId = null
+      }
     }
 
     const tick = (time: number) => {
-      if (active && time - previous >= 33) {
+      frameId = null
+      if (!isIntersecting || document.hidden) return
+
+      if (time - previous >= 33) {
         previous = time
         invalidate()
       }
+
       frameId = requestAnimationFrame(tick)
     }
 
+    const sync = () => {
+      if (!isIntersecting || document.hidden) {
+        stop()
+      } else if (frameId === null) {
+        frameId = requestAnimationFrame(tick)
+      }
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isIntersecting = entry.isIntersecting
+      sync()
+    })
+    observer.observe(canvas)
+
+    const onVisibilityChange = () => sync()
     document.addEventListener('visibilitychange', onVisibilityChange)
-    frameId = requestAnimationFrame(tick)
 
     return () => {
+      observer.disconnect()
       document.removeEventListener('visibilitychange', onVisibilityChange)
-      cancelAnimationFrame(frameId)
+      stop()
     }
-  }, [invalidate])
+  }, [canvas, invalidate])
 
   return null
 }
@@ -85,51 +108,23 @@ function CodeGlyphLayer({
   glyphs,
   texture,
   opacity,
+  pointer,
 }: {
   glyphs: RainGlyph[]
   texture: THREE.Texture
   opacity: number
+  pointer: THREE.Vector2
 }) {
   const meshRef = useRef<THREE.InstancedMesh>(null)
-  const pointerRef = useRef(new THREE.Vector2(999, 999))
-  const viewportRef = useRef({ width: 1, height: 1 })
   const matrix = useMemo(() => new THREE.Matrix4(), [])
   const position = useMemo(() => new THREE.Vector3(), [])
   const scale = useMemo(() => new THREE.Vector3(), [])
   const quaternion = useMemo(() => new THREE.Quaternion(), [])
-  const { gl, viewport } = useThree()
 
-  useEffect(() => {
-    const onPointerMove = (event: PointerEvent) => {
-      const rect = gl.domElement.getBoundingClientRect()
-      const inside =
-        event.clientX >= rect.left &&
-        event.clientX <= rect.right &&
-        event.clientY >= rect.top &&
-        event.clientY <= rect.bottom
-
-      if (!inside) {
-        pointerRef.current.set(999, 999)
-        return
-      }
-
-      const x = (event.clientX - rect.left) / rect.width
-      const y = (event.clientY - rect.top) / rect.height
-      pointerRef.current.set(
-        (x - 0.5) * viewportRef.current.width,
-        (0.5 - y) * viewportRef.current.height,
-      )
-    }
-
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onPointerMove)
-  }, [gl])
-
-  useFrame(({ clock }, delta) => {
+  useFrame(({ clock, viewport }, delta) => {
     const mesh = meshRef.current
     if (!mesh) return
 
-    viewportRef.current = viewport
     const halfHeight = viewport.height / 2
     const span = viewport.height + 2
     const elapsed = clock.getElapsedTime()
@@ -138,11 +133,11 @@ function CodeGlyphLayer({
       const layer = LAYERS[glyph.layer]
       const y = ((((glyph.y - elapsed * glyph.speed) + halfHeight + 1) % span) + span) % span - halfHeight - 1
       const x = glyph.x + Math.sin(elapsed * 0.35 + glyph.phase) * glyph.drift
-      const distance = Math.hypot(x - pointerRef.current.x, y - pointerRef.current.y)
+      const distance = Math.hypot(x - pointer.x, y - pointer.y)
       const radius = 1.35
       const force = distance < radius ? ((radius - distance) / radius) ** 2 : 0
-      const directionX = distance ? (x - pointerRef.current.x) / distance : 0
-      const directionY = distance ? (y - pointerRef.current.y) / distance : 0
+      const directionX = distance ? (x - pointer.x) / distance : 0
+      const directionY = distance ? (y - pointer.y) / distance : 0
       const ease = 1 - Math.exp(-7 * delta)
 
       glyph.pushX += (directionX * force * 0.8 - glyph.pushX) * ease
@@ -166,6 +161,8 @@ function CodeGlyphLayer({
 }
 
 function CodeRain() {
+  const { gl, viewport } = useThree()
+  const pointer = useMemo(() => new THREE.Vector2(999, 999), [])
   const textures = useMemo(
     () => Object.fromEntries(GLYPHS.map((glyph) => [glyph, createGlyphTexture(glyph)])) as Record<Glyph, THREE.Texture>,
     [],
@@ -199,6 +196,32 @@ function CodeRain() {
 
   useEffect(() => () => Object.values(textures).forEach((texture) => texture.dispose()), [textures])
 
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = gl.domElement.getBoundingClientRect()
+      const inside =
+        event.clientX >= rect.left &&
+        event.clientX <= rect.right &&
+        event.clientY >= rect.top &&
+        event.clientY <= rect.bottom
+
+      if (!inside) {
+        pointer.set(999, 999)
+        return
+      }
+
+      const x = (event.clientX - rect.left) / rect.width
+      const y = (event.clientY - rect.top) / rect.height
+      pointer.set(
+        (x - 0.5) * viewport.width,
+        (0.5 - y) * viewport.height,
+      )
+    }
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onPointerMove)
+  }, [gl, pointer, viewport.height, viewport.width])
+
   return (
     <>
       <AnimationDriver />
@@ -208,6 +231,7 @@ function CodeRain() {
           glyphs={items}
           texture={textures[glyph]}
           opacity={LAYERS[layer].opacity}
+          pointer={pointer}
         />
       ))}
     </>

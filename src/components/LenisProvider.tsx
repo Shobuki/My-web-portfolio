@@ -20,14 +20,42 @@ export default function LenisProvider() {
       orientation: 'vertical',
     })
 
+    let frameId: number | null = null
+
     const raf = (time: number) => {
+      frameId = null
       lenis.raf(time)
-      requestAnimationFrame(raf)
+
+      if (lenis.isScrolling) {
+        frameId = requestAnimationFrame(raf)
+      }
     }
 
-    requestAnimationFrame(raf)
+    const startRaf = () => {
+      if (frameId === null && !document.hidden) {
+        frameId = requestAnimationFrame(raf)
+      }
+    }
+
+    const stopRaf = () => {
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId)
+        frameId = null
+      }
+    }
+
+    const removeVirtualScrollListener = lenis.on('virtual-scroll', startRaf)
+    const onVisibilityChange = () => {
+      if (document.hidden) stopRaf()
+      else if (lenis.isScrolling) startRaf()
+    }
+
+    document.addEventListener('visibilitychange', onVisibilityChange)
 
     return () => {
+      removeVirtualScrollListener()
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+      stopRaf()
       lenis.destroy()
     }
   }, [])

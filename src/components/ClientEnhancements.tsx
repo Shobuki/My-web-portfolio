@@ -8,20 +8,29 @@ const Tetris = dynamic(() => import("@/components/tetris"), { ssr: false })
 const LenisProvider = dynamic(() => import("@/components/LenisProvider"), { ssr: false })
 
 export default function ClientEnhancements() {
-  const [showCoreEnhancements, setShowCoreEnhancements] = useState(false)
+  const [showTetris, setShowTetris] = useState(false)
+  const [showLenis, setShowLenis] = useState(false)
   const [showMusicPlayer, setShowMusicPlayer] = useState(false)
 
   useEffect(() => {
-    setShowCoreEnhancements(true)
+    const isDesktop = !window.matchMedia("(max-width: 767px)").matches
+    const allowsMotion = !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    if (isDesktop && allowsMotion) setShowLenis(true)
+
+    const openTetris = () => setShowTetris(true)
     const openMusic = () => setShowMusicPlayer(true)
+    window.addEventListener("portfolio:open-tetris", openTetris)
     window.addEventListener("portfolio:open-music", openMusic)
-    return () => window.removeEventListener("portfolio:open-music", openMusic)
+    return () => {
+      window.removeEventListener("portfolio:open-tetris", openTetris)
+      window.removeEventListener("portfolio:open-music", openMusic)
+    }
   }, [])
 
   return (
     <>
-      {showCoreEnhancements ? <Tetris /> : null}
-      {showCoreEnhancements ? <LenisProvider /> : null}
+      {showTetris ? <Tetris autoOpen /> : null}
+      {showLenis ? <LenisProvider /> : null}
       {showMusicPlayer ? <MusicPlayer /> : null}
     </>
   )

@@ -4,6 +4,11 @@ import { useLanguage } from '@/lib/language'
 
 declare global { interface Window { openTetris?: () => void } }
 
+function openTetris() {
+  if (window.openTetris) window.openTetris()
+  else window.dispatchEvent(new Event('portfolio:open-tetris'))
+}
+
 export default function Header() {
   const [open, setOpen] = useState(false)
   const [extrasOpen, setExtrasOpen] = useState(false)
@@ -51,7 +56,7 @@ export default function Header() {
             <div className="relative">
               <button type="button" onClick={() => setExtrasOpen(value => !value)} aria-expanded={extrasOpen} aria-haspopup="menu" className="rounded py-2 text-text-secondary transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-primary-red">{t('extras')}</button>
               {extrasOpen && <div role="menu" className="absolute right-0 top-full mt-3 w-52 rounded-xl border border-outline-variant bg-[#1b1718] p-2 shadow-xl">
-                <button role="menuitem" type="button" onClick={() => { setExtrasOpen(false); window.openTetris?.() }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-text-secondary hover:bg-white/5 hover:text-white">{t('tetris')}</button>
+                <button role="menuitem" type="button" onClick={() => { setExtrasOpen(false); openTetris() }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-text-secondary hover:bg-white/5 hover:text-white">{t('tetris')}</button>
                 <button role="menuitem" type="button" onClick={() => { setExtrasOpen(false); window.dispatchEvent(new Event('portfolio:open-music')) }} className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-text-secondary hover:bg-white/5 hover:text-white">{t('music')}</button>
               </div>}
             </div>
@@ -132,7 +137,7 @@ export default function Header() {
             {t('extras')}
           </button>
           {extrasOpen && <div className="ml-3 flex flex-col border-l border-outline-variant pl-3">
-            <button type="button" onClick={() => { closeMenu(); setExtrasOpen(false); window.openTetris?.() }} className="rounded px-3 py-2 text-left text-sm text-text-secondary hover:text-white">{t('tetris')}</button>
+            <button type="button" onClick={() => { closeMenu(); setExtrasOpen(false); openTetris() }} className="rounded px-3 py-2 text-left text-sm text-text-secondary hover:text-white">{t('tetris')}</button>
             <button type="button" onClick={() => { closeMenu(); setExtrasOpen(false); window.dispatchEvent(new Event('portfolio:open-music')) }} className="rounded px-3 py-2 text-left text-sm text-text-secondary hover:text-white">{t('music')}</button>
           </div>}
           <div className="flex items-center gap-2 px-3 py-2">

@@ -166,8 +166,7 @@ const Skills: React.FC = () => {
 
 
         {/* Segmented tabs (wrap on mobile) with animated active pill */}
-        <div role="tablist" aria-label={language === 'id' ? 'Kategori keahlian' : 'Skill categories'} className="flex justify-center">
-          <div className="relative flex flex-wrap md:flex-nowrap gap-2 p-1 bg-surface-high/70 border border-outline-variant rounded-full">
+        <div role="tablist" aria-label={language === 'id' ? 'Kategori keahlian' : 'Skill categories'} className="flex flex-wrap items-center justify-center gap-2">
             {tabs.map((cat) => {
               const selected = active === cat;
               const id = toId(String(cat));
@@ -180,9 +179,8 @@ const Skills: React.FC = () => {
                   aria-controls={panelId}
                   tabIndex={selected ? 0 : -1}
                   onClick={() => setActive(cat)}
-                  className={`relative whitespace-nowrap px-3.5 md:px-4 py-1.5 md:py-2 rounded-full text-sm md:text-base
-                              transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red/60
-                              ${selected ? "text-white" : "text-text-secondary hover:bg-surface-card"}`}
+                  className={`relative inline-flex min-h-10 max-w-full items-center justify-center whitespace-normal break-words rounded-full border px-3 py-2 text-center text-xs transition focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red/60 sm:px-3.5 sm:text-sm md:px-4 md:text-base
+                              ${selected ? "border-primary-red bg-primary-red/15 text-primary shadow shadow-primary-red/20" : "border-outline-variant bg-surface-high/50 text-text-secondary hover:border-primary hover:bg-surface-high"}`}
                 >
                   {selected && (
                     <motion.span
@@ -195,7 +193,6 @@ const Skills: React.FC = () => {
                 </button>
               );
             })}
-          </div>
         </div>
 
         {/* Animated panel */}

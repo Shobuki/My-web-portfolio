@@ -79,24 +79,18 @@ export default function Hero() {
           className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
         >
           <Button
-            className="
-              w-full sm:w-auto
-              rounded-xl bg-primary-red px-7 py-6 text-base font-semibold text-white shadow-[0_12px_30px_rgba(224,68,62,0.2)] transition duration-200 hover:bg-[#c63834] sm:w-auto
-            "
+            className="h-12 w-full justify-center rounded-xl bg-primary-red px-6 py-0 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(224,68,62,0.2)] transition duration-200 hover:bg-[#c63834] sm:w-52"
             asChild
           >
-            <a href="#projects" className="inline-flex items-center gap-2">{t('work')} <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
+            <a href="#projects" className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap">{t('work')} <ArrowDown className="h-4 w-4" aria-hidden="true" /></a>
           </Button>
 
           <Button
-            className="
-              w-full sm:w-auto
-              rounded-xl border border-outline-variant bg-white/[0.04] px-7 py-6 text-base font-medium text-white transition duration-200 hover:border-[#b64a49] hover:bg-white/[0.08] sm:w-auto
-            "
+            className="h-12 w-full justify-center rounded-xl border border-outline-variant bg-white/[0.04] px-6 py-0 text-sm font-medium text-white transition duration-200 hover:border-[#b64a49] hover:bg-white/[0.08] sm:w-52"
             asChild
           >
-            <a href="#contactus" className="inline-flex items-center justify-center">
-              <Code className="mr-2 h-5 w-5" aria-hidden="true" /> {t('contactMe')} <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden="true" />
+            <a href="#contactus" className="inline-flex w-full items-center justify-center gap-2 whitespace-nowrap">
+              <Code className="h-4 w-4" aria-hidden="true" /> {t('contactMe')} <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </Button>
         </div>

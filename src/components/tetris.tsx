@@ -71,12 +71,12 @@ function rotate(m: Matrix, dir: 1 | -1): Matrix {
   return dir === 1 ? res.map(r => r.reverse()) : res.reverse()
 }
 
-export default function Tetris() {
+export default function Tetris({ autoOpen = false }: { autoOpen?: boolean }) {
   const { language, t } = useLanguage()
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const nextRef = useRef<HTMLCanvasElement>(null)
-  const [open, setOpen] = useState(false)
-  const [running, setRunning] = useState(false)
+  const [open, setOpen] = useState(autoOpen)
+  const [running, setRunning] = useState(autoOpen)
   const [score, setScore] = useState(0)
   const [lines, setLines] = useState(0)
   const [level, setLevel] = useState(1)
@@ -299,7 +299,7 @@ const [scale, setScale] = useState(1)
 
   function hardDrop() {
     if (!running) return
-    let np = { ...piece }
+    const np = { ...piece }
     while (!collide(board, { ...np, pos: { ...np.pos, y: np.pos.y + 1 } })) np.pos.y++
     const merged = merge(board, np)
     setScore(s => s + (ROWS - np.pos.y))

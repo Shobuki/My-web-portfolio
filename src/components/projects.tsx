@@ -17,7 +17,7 @@ import { useLanguage } from "@/lib/language"
 
 gsap.registerPlugin(ScrollTrigger)
 
-type Category = "All" | "Web Apps" | "Automation & Bots" | "AI / ML" | "Data & Scraping" | "Mobile Apps" | "Fun / Misc"
+type Category = "All" | "Company Project" | "Web Apps" | "Automation & Bots" | "AI / ML" | "Data & Scraping" | "Mobile Apps" | "Fun / Misc"
 type BilingualCopy = { en: string; id: string }
 type CaseStudyStep = {
   key: "context" | "role" | "solution" | "impact"
@@ -46,7 +46,7 @@ function localizedCopy(copy: BilingualCopy, language: "en" | "id") {
   return copy[language]
 }
 
-const CATEGORIES: Category[] = ["All", "Web Apps", "Automation & Bots", "AI / ML", "Data & Scraping", "Mobile Apps", "Fun / Misc"]
+const CATEGORIES: Category[] = ["All", "Company Project", "Web Apps", "Automation & Bots", "AI / ML", "Data & Scraping", "Mobile Apps", "Fun / Misc"]
 
 const projects: Project[] = [
   {
@@ -122,7 +122,7 @@ const projects: Project[] = [
     description: "An internal workforce platform for work orders, teams, sites, services, uploads, analytics, exports, and connected microservices.",
     images: ["/images/portfolio/asianet/asianet.png", "/images/portfolio/asianet/asianet2.png", "/images/portfolio/asianet/asianet3.png", "/images/portfolio/asianet/asianet4.jpeg", "/images/portfolio/asianet/asianet5.jpeg", "/images/portfolio/asianet/asianet6.jpeg", "/images/portfolio/asianet/asianet7.jpeg"],
     tech: ["Golang", "MySQL", "Redis", "Next.js", "Flutter", "Docker", "AWS"],
-    category: "Web Apps",
+    category: "Company Project",
   },
   {
     id: 12,
@@ -194,7 +194,7 @@ const projects: Project[] = [
     description: "A digital platform for a new fiber ISP in Jambi: a customer website for plans and coverage checks, backed by modular services for CRM, orders, billing, payments, and service operations.",
     images: ["/images/portfolio/gradeplus/gradeplus-homepage.webp", "/images/portfolio/gradeplus/gradeplus-packages.webp", "/images/portfolio/gradeplus/gradeplus-coverage.webp"],
     tech: ["Golang", "Next.js", "TypeScript", "Payload CMS", "APISIX", "gRPC", "MariaDB", "Redis", "Kafka"],
-    category: "Web Apps",
+    category: "Company Project",
   },
   { id: 2, title: "Sunflex Store User Website", description: "Business-facing storefront for Sunway Trek Masindo.", images: ["/images/portfolio/sunflexuser.png", "/images/portfolio/sunflexuser2.png"], tech: ["React", "Next.js", "Tailwind"], category: "Web Apps" },
   { id: 3, title: "Sunflex Store Admin Dashboard", description: "Admin dashboard for transaction approval and automated email workflows.", image: "/images/portfolio/sunflexadmin.png", tech: ["Express.js", "PostgreSQL", "Prisma"], category: "Web Apps" },
@@ -327,7 +327,7 @@ export default function Projects() {
         <div className="mb-8 flex flex-wrap justify-center gap-2" aria-label="Project categories">
           {CATEGORIES.map((category) => {
             const active = activeCat === category
-            const categoryLabel = category === "All" ? t('all') : category === "Web Apps" ? t('webApps') : category === "Automation & Bots" ? t('automation') : category === "AI / ML" ? t('ai') : category === "Data & Scraping" ? t('data') : category === "Mobile Apps" ? t('mobile') : t('fun')
+            const categoryLabel = category === "All" ? t('all') : category === "Company Project" ? t('companyProject') : category === "Web Apps" ? t('webApps') : category === "Automation & Bots" ? t('automation') : category === "AI / ML" ? t('ai') : category === "Data & Scraping" ? t('data') : category === "Mobile Apps" ? t('mobile') : t('fun')
             return <button key={category} type="button" onClick={() => setActiveCat(category)} aria-pressed={active} className={`rounded-full border px-4 py-1.5 text-sm transition motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98] ${active ? "border-primary-red bg-primary-red/15 text-primary shadow shadow-primary-red/20" : "border-outline-variant bg-surface-card/50 text-text-secondary hover:border-primary hover:bg-surface-high"}`}>{categoryLabel}</button>
           })}
         </div>
@@ -338,17 +338,17 @@ export default function Projects() {
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-lg font-semibold leading-snug text-text-primary transition-colors group-hover:text-primary sm:text-xl">{project.title}</h3>
-                  <span className="shrink-0 rounded-full border border-outline-variant bg-surface-card px-2 py-1 text-[10px] text-text-secondary">{project.category === "Web Apps" ? t('webApps') : project.category === "Automation & Bots" ? t('automation') : project.category === "AI / ML" ? t('ai') : project.category === "Data & Scraping" ? t('data') : project.category === "Mobile Apps" ? t('mobile') : t('fun')}</span>
+                  <span className="shrink-0 rounded-full border border-outline-variant bg-surface-card px-2 py-1 text-[10px] text-text-secondary">{project.category === "Company Project" ? t('companyProject') : project.category === "Web Apps" ? t('webApps') : project.category === "Automation & Bots" ? t('automation') : project.category === "AI / ML" ? t('ai') : project.category === "Data & Scraping" ? t('data') : project.category === "Mobile Apps" ? t('mobile') : t('fun')}</span>
                 </div>
                 <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-text-secondary">{localizedDescription(project, language)}</p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {project.tech.map((tech) => <span key={tech} className="rounded-full bg-surface-card px-2.5 py-1 text-xs text-text-secondary">{tech}</span>)}
                 </div>
-                <div className="mt-5 flex flex-wrap gap-2 border-t border-outline-variant pt-4">
-                  {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full bg-primary-red px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#b91c1c] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]"><ExternalLink className="h-3.5 w-3.5" />Demo</a>}
-                  {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant px-3.5 py-2 text-xs font-bold text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98]"><Github className="h-3.5 w-3.5" />GitHub</a>}
-                  <button type="button" onClick={() => setSelectedProject(project)} className="inline-flex items-center gap-1.5 rounded-full border border-outline-variant px-3.5 py-2 text-xs font-bold text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98]"><FileText className="h-3.5 w-3.5" />{t('detail')}</button>
-                  {!project.demo && <span className="ml-auto inline-flex items-center gap-1 text-xs text-text-secondary"><LockKeyhole className="h-3.5 w-3.5" />{language === 'id' ? 'Proyek privat' : 'Private work'}</span>}
+                <div className="mt-auto grid grid-cols-2 gap-2 border-t border-outline-variant pt-4">
+                  {project.demo && <a href={project.demo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-primary-red px-3 py-2 text-xs font-semibold leading-none text-white transition hover:bg-[#b91c1c] focus:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.98]"><ExternalLink className="h-4 w-4 shrink-0" />Demo</a>}
+                  {project.github && <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-outline-variant px-3 py-2 text-xs font-semibold leading-none text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98]"><Github className="h-4 w-4 shrink-0" />GitHub</a>}
+                  <button type="button" onClick={() => setSelectedProject(project)} className="inline-flex min-h-12 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-outline-variant px-3 py-2 text-xs font-semibold leading-none text-text-primary transition hover:border-primary hover:bg-surface-card focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-red active:scale-[0.98]"><FileText className="h-4 w-4 shrink-0" />{t('detail')}</button>
+                  {!project.demo && <span className="ml-auto inline-flex min-h-12 items-center gap-1 text-xs text-text-secondary"><LockKeyhole className="h-3.5 w-3.5" />{language === 'id' ? 'Proyek privat' : 'Private work'}</span>}
                 </div>
               </div>
             </article>
